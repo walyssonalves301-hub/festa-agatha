@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar - Agatha 7 Anos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cor-primaria: #8e44ad;
+            --cor-secundaria: #1abc9c;
+            --cor-fundo: #fdf6ff;
+            --texto-escuro: #2c3e50;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--texto-escuro);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--cor-primaria);
+        }
+        h2 { font-family: 'Pacifico', cursive; color: var(--cor-primaria); text-align: center; font-size: 2rem; margin-bottom: 20px; }
+        label { display: block; margin-top: 15px; font-weight: 600; color: #555; }
+        input[type="text"] {
+            width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 10px; font-family: inherit; box-sizing: border-box;
+        }
+        .radio-group { display: flex; gap: 20px; margin-top: 10px; }
+        .radio-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        
+        /* Abas de Filhos/Sobrinhos */
+        .details-box {
+            background: #f8f9fa; border: 2px dashed var(--cor-secundaria);
+            padding: 20px; border-radius: 10px; margin-top: 20px; display: none;
+        }
+        .show { display: block; animation: fadeIn 0.5s; }
+        
+        button {
+            width: 100%; background: var(--cor-primaria); color: white; border: none; padding: 15px;
+            font-size: 1.2rem; font-weight: bold; border-radius: 50px; margin-top: 30px; cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { transform: scale(1.02); background: #732d91; }
+        
+        .msg-final { display: none; text-align: center; }
+        .msg-final h3 { font-size: 2rem; color: var(--cor-secundaria); }
+        .btn-voltar { display: block; text-align: center; margin-top: 20px; color: var(--cor-primaria); text-decoration: none; font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="form-container" id="tela-formulario">
+        <h2>Confirmação Real 👑</h2>
+        <p style="text-align: center; margin-bottom: 30px;">Preencha os dados abaixo:</p>
+
+        <form id="rsvp-form">
+            <label>Seu Nome Completo:</label>
+            <input type="text" name="entry.ID_NOME" required placeholder="Digite seu nome aqui...">
+
+            <label>Você irá na festa?</label>
+            <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="presenca" value="Sim" id="radio-sim" onclick="toggleDetails(true)"> Sim, com certeza!</label>
+                <label class="radio-item"><input type="radio" name="presenca" value="Não" id="radio-nao" onclick="toggleDetails(false)"> Infelizmente não.</label>
+            </div>
+
+            <div id="area-detalhes" class="details-box">
+                <h4 style="color: var(--cor-secundaria); margin-bottom: 15px;">Quem vai com você?</h4>
+                
+                <label>Levará Filhos? (Nome e Idade)</label>
+                <input type="text" name="entry.ID_FILHOS" placeholder="Ex: João (5 anos), Maria (2 anos)">
+
+                <label>Levará Sobrinhos? (Nome e Idade)</label>
+                <input type="text" name="entry.ID_SOBRINHOS" placeholder="Ex: Pedro (7 anos)">
+            </div>
+
+            <button type="submit" id="btn-enviar">ENVIAR RESPOSTA</button>
+        </form>
+    </div>
+
+    <div class="form-container msg-final" id="msg-sim">
+        <h3>Oba! Confirmado! 🌊</h3>
+        <p>Sua presença foi confirmada com sucesso.</p>
+        <p>Estamos ansiosos para te ver lá!</p>
+        <a href="index.html" class="btn-voltar">Voltar ao convite</a>
+    </div>
+
+    <div class="form-container msg-final" id="msg-nao">
+        <h3 style="color: #e74c3c;">Ah, que pena! 😢</h3>
+        <p>Sentiremos sua falta, mas agradecemos por avisar.</p>
+        <a href="index.html" class="btn-voltar">Voltar ao convite</a>
+    </div>
+
+    <script>
+        // Verifica se veio clicado em "Não" do index
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.get('status') === 'nao'){
+            document.getElementById('radio-nao').checked = true;
+            toggleDetails(false);
+        } else {
+            document.getElementById('radio-sim').checked = true;
+            toggleDetails(true);
+        }
+
+        function toggleDetails(show) {
+            const box = document.getElementById('area-detalhes');
+            if(show) { box.classList.add('show'); } 
+            else { box.classList.remove('show'); }
+        }
+
+        // --- ENVIO PARA O GOOGLE SHEETS ---
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-enviar');
+            btn.innerHTML = "Enviando...";
+            btn.disabled = true;
+
+            const vai = document.getElementById('radio-sim').checked;
+
+            // CONFIGURAÇÃO DO SEU FORMULÁRIO (Preencha aqui!)
+            // Troque o link abaixo pelo seu (com /formResponse no final)
+            const FORM_URL = 'https://docs.google.com/forms/u/0/d/e/SEU_ID_GIGANTE_DO_GOOGLE_AQUI/formResponse';
+            
+            const formData = new FormData(this);
+            // Mapeamento manual dos campos (Se necessário, adicione append)
+            // formData.append('entry.123456', 'Valor');
+
+            fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: formData })
+            .then(() => {
+                document.getElementById('tela-formulario').style.display = 'none';
+                if(vai) {
+                    document.getElementById('msg-sim').style.display = 'block';
+                } else {
+                    document.getElementById('msg-nao').style.display = 'block';
+                }
+            })
+            .catch(() => alert('Erro ao enviar. Tente novamente.'));
+        });
+    </script>
+
+</body>
+</html>
